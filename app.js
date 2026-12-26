@@ -43,3 +43,4 @@ draw();if(location.hash.length>1)open(decodeURIComponent(location.hash.slice(1))
 (async()=>{try{const g=async p=>{const r=await fetch(DB+p,{headers:{apikey:KEY}});if(!r.ok)throw 0;return r.json()};
  const[c,p]=await Promise.all([g("categories?select=id,name_en,name_ta,sort&order=sort"),g("products?select=id,category_id,name_en,name_ta,desc_en,desc_ta,size,images,sort&order=sort")]);
  if(c.length&&p.length&&JSON.stringify(p.map(x=>[x.id,x.name_en,x.name_ta,x.desc_en,x.desc_ta,x.size,x.images,x.category_id]))+JSON.stringify(c.map(x=>[x.id,x.name_en,x.name_ta]))!=JSON.stringify(data.products.map(x=>[x.id,x.name_en,x.name_ta,x.desc_en,x.desc_ta,x.size,x.images,x.category_id]))+JSON.stringify(data.categories.map(x=>[x.id,x.name_en,x.name_ta]))){data={categories:c,products:p};draw();if(!dlg.open&&location.hash.length>1)open(decodeURIComponent(location.hash.slice(1)))}}catch{}})();
+addEventListener("hashchange",()=>open(decodeURIComponent(location.hash.slice(1))));
