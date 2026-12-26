@@ -74,6 +74,10 @@ function editCat(c){
  const d=$(".del",f);if(d)sure(d,async()=>{await write("categories?id=eq."+encodeURIComponent(c.id),"DELETE");dlg.close();toast("Category deleted");await load()});
  dlg.showModal()}
 
+$("#rating").onclick=async()=>{let r;try{[r]=await api("/rest/v1/shop_info?select=*")}catch(x){return toast(x.message,1)}
+ dlg.innerHTML=`<form><h2>Google rating</h2><p class="note">Google does not send this by itself. When your rating changes, type the new numbers from your Google page here.</p><div class="two"><label>Rating<input name="a" type="number" min="1" max="5" step="0.1" required value="${esc(r.google_rating)}"></label><label>Number of reviews<input name="b" type="number" min="0" step="1" required value="${esc(r.google_reviews)}"></label></div><p class="err" role="alert"></p><div class="end"><button class="btn gold save">Save rating</button><button type="button" class="btn line" data-x>Cancel</button></div></form>`;
+ const f=$("form",dlg);f.onsubmit=e=>{e.preventDefault();run(f,()=>write("shop_info?id=eq.1","PATCH",{google_rating:+val(f,"a"),google_reviews:+val(f,"b")}))};dlg.showModal()};
+
 let list=[];
 function photoRows(){$("#phs").innerHTML=list.map((d,i)=>`<div class="ph" data-i="${i}"><img src="${esc(d.url||small(d.image))}" alt=""><div class="f"><label>Design or colour<input data-f="name_en" maxlength="80" value="${esc(d.name_en)}" placeholder="Maroon"></label><label>Name in Tamil (optional)<input data-f="name_ta" maxlength="80" value="${esc(d.name_ta)}"></label><label>Size, if different<input data-f="size" maxlength="60" value="${esc(d.size)}"></label><label class="tick"><input type="checkbox" data-s ${d.sample?"checked":""}>Sample image, not the real item</label><div class="b">${sw(d.in_stock,'data-st')}${i?'<button type="button" class="quiet" data-up>Show first</button>':""}<button type="button" class="quiet del" data-rm>Remove photo</button></div></div></div>`).join("")||'<p class="note">No photos yet.</p>'}
 function editProd(p,cat){

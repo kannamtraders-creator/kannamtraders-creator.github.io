@@ -9,7 +9,7 @@
 .adm textarea{min-height:76px;resize:vertical}
 .err{color:var(--madder);font-weight:600}.err:empty{display:none}
 .login{max-width:400px;margin:6vh auto;display:grid;gap:18px}.login h1{font-size:36px;color:var(--navy)}
-.top{display:flex;gap:12px;margin-bottom:22px}.top .search{flex:1}.top .btn{white-space:nowrap}
+.top{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}.top .search{flex:1 1 260px}.top .btn{white-space:nowrap}
 .cat{border:1.5px solid var(--line);border-radius:8px;margin-bottom:12px}
 .cat>summary{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:60px;cursor:pointer;list-style:none;font-weight:700;font-size:20px;color:var(--navy)}
 .cat>summary::-webkit-details-marker{display:none}
