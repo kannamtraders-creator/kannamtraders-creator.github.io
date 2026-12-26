@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Manage products | Kannam Traders</title>
+<link rel="icon" href="images/icon.png"><link rel="apple-touch-icon" href="images/icon.png">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="admin.css">
+</head>
+<body class="adm">
+<header><a class="brand" href="admin.html"><img src="images/logo.webp" alt="" width="50" height="50"><span>Manage products</span></a>
+<a class="quiet" href="./" target="_blank" rel="noopener">View website</a><button class="quiet" id="out" type="button" hidden>Sign out</button></header>
+<main>
+<form id="login" class="login" hidden>
+<h1>Sign in</h1>
+<label>Email<input type="email" name="email" autocomplete="username" required value="kannamtraders@gmail.com"></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+<p class="err" role="alert"></p>
+<button class="btn gold">Sign in</button>
+</form>
+<div id="shop" hidden>
+<div class="top"><input class="search" id="q" type="search" placeholder="Search varieties" aria-label="Search varieties"><button class="btn gold" id="addcat" type="button">Add category</button></div>
+<div id="cats"></div>
+</div>
+</main>
+<dialog id="d"></dialog>
+<div id="toast" role="status"></div>
+<noscript>This page needs JavaScript.</noscript>
+<script src="admin.js"></script>
+</body>
+</html>
