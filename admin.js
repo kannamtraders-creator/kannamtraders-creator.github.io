@@ -103,7 +103,18 @@ async function upload(d){
  return`${URL0}/storage/v1/object/public/${BUCKET}/${n}.${x}|${d.r}`}
 async function drop(ds){const names=ds.map(d=>d.image.split("|")[0]).filter(u=>u.startsWith(URL0)).map(u=>u.split("/").pop());if(names.length)try{await api("/storage/v1/object/"+BUCKET,"DELETE",{prefixes:names.flatMap(n=>[n,n.replace(/(\.\w+)$/,"-s$1")])})}catch{}}
 
-async function gate(){$("#login").hidden=!!ses;$("#shop").hidden=$("#out").hidden=!ses;if(ses)try{await load()}catch(x){toast(x.message,1)}else if(dlg.open)dlg.close()}
+/* A one-time link (#setup=...) opens the "Create your password" form */
+const setupToken=()=>(location.hash.match(/^#setup=([\w-]+)$/)||[])[1];
+$("#see").onchange=e=>$$("#setup [name^=p]").forEach(i=>i.type=e.target.checked?"text":"password");
+$("#setup").onsubmit=async e=>{e.preventDefault();const f=e.target,b=$("button",f),p=f.elements.p1.value,er=$(".err",f);er.textContent="";
+ if(p!==f.elements.p2.value){er.textContent="The two passwords are not the same.";return}
+ b.disabled=true;try{const r=await fetch(URL0+"/functions/v1/owner-password",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({token:setupToken(),password:p})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.message||"The password was not saved. Please try again.");
+  history.replaceState(null,"",location.pathname);f.reset();toast("Password saved");
+  try{await auth("password",{email:j.email,password:p})}catch{}await gate()}
+ catch(x){er.textContent=x instanceof TypeError?"No connection. Check your internet and try again.":x.message}b.disabled=false};
+addEventListener("hashchange",()=>gate());
+async function gate(){const s=!!setupToken();$("#setup").hidden=!s;if(s){$("#login").hidden=$("#shop").hidden=$("#out").hidden=true;return}$("#login").hidden=!!ses;$("#shop").hidden=$("#out").hidden=!ses;if(ses)try{await load()}catch(x){toast(x.message,1)}else if(dlg.open)dlg.close()}
 $("#login").onsubmit=async e=>{e.preventDefault();const f=e.target,b=$("button",f);b.disabled=true;$(".err",f).textContent="";
  try{await auth("password",{email:val(f,"email"),password:f.elements.password.value});f.elements.password.value="";
   if(!await api("/rest/v1/rpc/am_i_owner","POST",{})){keep(null);throw Error("This account cannot change products.")}await gate()}

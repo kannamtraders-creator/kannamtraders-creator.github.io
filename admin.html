@@ -19,6 +19,16 @@
 <p class="err" role="alert"></p>
 <button class="btn gold">Sign in</button>
 </form>
+<form id="setup" class="login" hidden>
+<h1>Create your password</h1>
+<p>You will use it with <b>kannamtraders@gmail.com</b> to manage your products.</p>
+<input type="email" name="email" autocomplete="username" value="kannamtraders@gmail.com" hidden>
+<label>New password<input type="password" name="p1" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+<label>Type it again<input type="password" name="p2" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+<label class="tick"><input type="checkbox" id="see">Show password</label>
+<p class="note">Use at least 8 characters.</p><p class="err" role="alert"></p>
+<button class="btn gold">Save password</button>
+</form>
 <div id="shop" hidden>
 <div class="top"><input class="search" id="q" type="search" placeholder="Search varieties" aria-label="Search varieties"><button class="btn gold" id="addcat" type="button">Add category</button></div>
 <div id="cats"></div>
