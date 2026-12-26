@@ -36,13 +36,24 @@ function draw(){
   const no=all.filter(p=>!p.in_stock||p.designs.length&&p.designs.every(d=>!d.in_stock)).length;
   return`<details class="cat" data-c="${esc(c.id)}" ${w||openCats.has(c.id)?"open":""}><summary>${esc(c.name_en)}<small>${all.length} ${all.length==1?"variety":"varieties"}${no?`, ${no} out of stock`:""}</small></summary>
   <div class="acts"><button type="button" class="btn gold sm" data-do="newp">Add variety</button><button type="button" class="btn line sm" data-do="editc">Edit category</button></div>
-  ${ps.map(p=>{const o=p.designs.filter(d=>!d.in_stock).length;return`<div class="row" data-p="${esc(p.id)}"><img src="${esc(small(p.designs[0]?.image))}" alt="" loading="lazy"><div><b>${esc(p.name_en)}</b><small>${p.designs.length} ${p.designs.length==1?"photo":"photos"}${p.in_stock&&o?`, ${o} out of stock`:""}${p.is_active?"":", hidden from website"}</small></div>${sw(p.in_stock,'data-do="stock"')}<button type="button" class="quiet" data-do="editp">Edit</button></div>`}).join("")}</details>`}).join("")||`<p>No variety matches that search.</p>`}
+  ${ps.map(p=>{const o=p.designs.filter(d=>!d.in_stock).length;return`<div class="row" data-p="${esc(p.id)}"><img src="${esc(small(p.designs[0]?.image))}" alt="" loading="lazy"><div><b>${esc(p.name_en)}</b><small>${p.designs.length} ${p.designs.length==1?"photo":"photos"}${p.in_stock&&o?`, ${o} out of stock`:""}${p.is_active?"":", hidden from website"}</small></div><div class="rb">${sw(p.in_stock,'data-do="stock"')}<label class="btn line sm addp"><span>Add photos</span><input type="file" accept="image/*" multiple data-add aria-label="Add photos to ${esc(p.name_en)}"></label></div><button type="button" class="quiet" data-do="editp">Edit</button></div>`}).join("")}</details>`}).join("")||`<p>No variety matches that search.</p>`}
 $("#cats").addEventListener("toggle",e=>{const c=e.target.dataset.c;if(c&&!q)e.target.open?openCats.add(c):openCats.delete(c)},true);
 $("#q").addEventListener("input",e=>{q=e.target.value.trim();draw()});
 $("#addcat").onclick=()=>editCat();
 $("#cats").addEventListener("click",async e=>{const b=e.target.closest("[data-do]");if(!b)return;const c=b.closest("[data-c]").dataset.c,p=prods.find(p=>p.id==b.closest("[data-p]")?.dataset.p);
  if(b.dataset.do=="newp")return editProd(null,c);if(b.dataset.do=="editc")return editCat(cats.find(x=>x.id==c));if(b.dataset.do=="editp")return editProd(p);
  b.disabled=true;try{await write("products?id=eq."+encodeURIComponent(p.id),"PATCH",{in_stock:!p.in_stock});p.in_stock=!p.in_stock;toast(p.name_en+(p.in_stock?" is in stock":" is out of stock"))}catch(x){toast(x.message,1)}draw()});
+
+/* "Add photos" on a row: choose one or many, each is saved as a new design of that variety */
+$("#cats").addEventListener("change",async e=>{const i=e.target;if(!("add"in i.dataset))return;const files=[...i.files],l=i.closest("label"),t=$("span",l),p=prods.find(p=>p.id==i.closest("[data-p]").dataset.p);if(!files.length)return;
+ l.classList.add("busy");i.disabled=true;let n=0,bad=[],sort=Math.max(-1,...p.designs.map(d=>d.sort))+1;
+ for(const f of files){t.textContent=`Saving ${n+bad.length+1} of ${files.length}`;let d;
+  try{d=await shrink(f)}catch{bad.push(`"${f.name}" could not be opened. Use a JPG or PNG photo.`);continue}
+  try{const image=await upload(d);await write("designs","POST",{product_id:p.id,image,sort:sort++});n++}catch(x){bad.push(x.message);break}}
+ /* Real photos replace the drawn sample picture */
+ if(n)for(const d of p.designs.filter(d=>/^art-.*\|sample$/.test(d.image)))try{await write("designs?id=eq."+d.id,"DELETE")}catch{}
+ try{await load()}catch{}
+ bad.length?toast((n?`${n} saved. `:"")+bad[0],1):toast(`${n} ${n==1?"photo":"photos"} added to ${p.name_en}`)});
 
 function slug(n,used){const b=n.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)||"item";let s=b,i=2;while(used.includes(s))s=b+"-"+i++;return s}
 const val=(f,n)=>f.elements[n].value.trim();
