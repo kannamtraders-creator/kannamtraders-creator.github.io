@@ -20,7 +20,8 @@ function draw(){
  $(".lang").textContent=lang=="ta"?"English":"தமிழ்";$(".lang").lang=lang=="ta"?"en":"ta";
  $(".search").placeholder=t.search;$(".search").setAttribute("aria-label",t.search);
  $$("[data-wa]").forEach(a=>a.href=wa(t.hello));
- $$(".fold").forEach(a=>{const c=data.categories.find(c=>c.id==a.dataset.cat);if(c)$(".tag",a).textContent=nm(c)});
+ $$(".tile").forEach(a=>{const c=data.categories.find(c=>c.id==a.dataset.cat);if(c)$("span",a).textContent=nm(c)});
+ $$("[data-room]").forEach(b=>{const p=data.products.find(p=>p.id==b.dataset.pid);b.hidden=!p;if(p){b.setAttribute("aria-label",nm(p));if(b.getAttribute("aria-pressed")=="true"){$(".now").textContent=nm(p);$(".now").dataset.id=p.id}}});
  const used=data.categories.filter(c=>data.products.some(p=>p.category_id==c.id));
  $(".cats").innerHTML=[{id:"all",name_en:t.all,name_ta:t.all},...used].map(c=>`<button type="button" data-cat="${esc(c.id)}" aria-pressed="${c.id==cat}">${esc(nm(c))}</button>`).join("");
  const w=q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -44,6 +45,11 @@ dlg.addEventListener("click",e=>{if(e.target==dlg||e.target.closest(".x"))dlg.cl
 dlg.addEventListener("close",()=>history.replaceState(null,"",location.pathname));
 function pick(c){cat=c;q="";$(".search").value="";draw();const b=$(".cats [aria-pressed=true]"),r=$(".cats");r.scrollLeft=b.offsetLeft-r.offsetLeft-r.clientWidth/2+b.offsetWidth/2;const y=$("#products").getBoundingClientRect().top+scrollY-$("header").offsetHeight+1;scrollTo({top:y})}
 document.addEventListener("click",e=>{const i=e.target.closest(".item");if(i)return open(i.dataset.id);const c=e.target.closest("[data-cat]");if(c){e.preventDefault();pick(c.dataset.cat)}});
+/* Bedroom picture at the top: tap a cloth to change the bedspread */
+const roomPic=n=>{const p=document.createElement("picture");p.innerHTML=`<source media="(max-width:820px)" srcset="images/hero-${n}-m.webp"><img src="images/hero-${n}.webp" alt="">`;return p};
+let roomAsk=0;
+$(".swatches").addEventListener("click",async e=>{const b=e.target.closest("[data-room]");if(!b)return;$$("[data-room]").forEach(x=>x.setAttribute("aria-pressed",x==b));draw();
+ const k=++roomAsk,p=roomPic(b.dataset.room);try{await $("img",p).decode()}catch{return}if(k!=roomAsk)return;const r=$(".room");p.className="in";r.append(p);setTimeout(()=>{while(r.firstElementChild!=p&&p.isConnected)r.firstElementChild.remove()},700)});
 $(".search").addEventListener("input",e=>{q=e.target.value;cat="all";draw()});
 $("#only").addEventListener("change",e=>{only=e.target.checked;draw()});
 $(".lang").addEventListener("click",()=>{lang=lang=="ta"?"en":"ta";try{localStorage.setItem("kt-lang",lang)}catch{}draw()});
